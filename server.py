@@ -57,7 +57,10 @@ def main():
             try:
                 length=int(self.headers.get("Content-Length",0))
                 if not 0<length<=256000:raise ValueError("Requests must contain 1–256000 bytes.")
-                raw=json.loads(self.rfile.read(length))
+                try:
+                    raw=json.loads(self.rfile.read(length))
+                except RecursionError:
+                    raise ValueError("JSON nesting is too deep.") from None
                 if not isinstance(raw,dict):raise ValueError("Expected an object.")
                 if self.path=="/api/validate":
                     doc=validate(raw);return self.send(200,{"document":doc,"analysis":analyze(doc)})

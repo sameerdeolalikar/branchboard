@@ -165,6 +165,29 @@ try {
     ).status;
   }, key);
   assert.equal(stale, 409);
+  const nestedRequest = await page.evaluate(async (key) => {
+    const before = await (await fetch("/api/documents/" + key)).json();
+    const response = await fetch("/api/save", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "Workspace",
+      },
+      body: '{"document":' + "[".repeat(100000) + "0" + "]".repeat(100000) + "}",
+    });
+    const error = await response.json();
+    const after = await (await fetch("/api/documents/" + key)).json();
+    return { status: response.status, error, before, after };
+  }, key);
+  assert.equal(nestedRequest.status, 400);
+  assert.equal(nestedRequest.error.error, "JSON nesting is too deep.");
+  assert.deepEqual(nestedRequest.after, nestedRequest.before);
+  await page.click("#save");
+  await page.waitForFunction(
+    () => document.getElementById("status").textContent === "Saved revision 2 locally.",
+  );
+  await ready();
+  assert.deepEqual(await exported(), expected);
   const forbidden = await page.evaluate(
     async () =>
       (
