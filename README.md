@@ -59,6 +59,8 @@ Missing-dependency errors identify the referring task ID and the missing task ID
 
 Dependency-cycle errors show the task IDs around the loop (for example, `draft -> review -> draft`) so the circular references can be repaired. Tasks leading into the loop are excluded from this path.
 
+Duplicate task-ID errors name the repeated ID so it can be repaired in imported JSON. Rejected imports and saves preserve the existing document.
+
 Blocked status-change errors identify the task ID and list only its unfinished prerequisite IDs, so blockers can be located even when tasks share a title. Rejected saves preserve the saved document and revision.
 
 ## Planned development

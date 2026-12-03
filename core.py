@@ -25,8 +25,10 @@ def items(raw, key):
     for item in result:
         if not isinstance(item,dict): raise ValueError("Each entry must be an object.")
         key_id=item.get("id")
-        if not isinstance(key_id,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,60}",key_id) or key_id in seen:
+        if not isinstance(key_id,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,60}",key_id):
             raise ValueError("Entry identifiers must be unique and valid.")
+        if key_id in seen:
+            raise ValueError(f'Duplicate task ID "{key_id}". Task IDs must be unique.')
         seen.add(key_id)
     return result
 

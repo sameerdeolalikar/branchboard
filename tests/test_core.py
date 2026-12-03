@@ -15,6 +15,23 @@ class Tests(unittest.TestCase):
     def test_duplicate_identity(self):
         d=self.fresh();d[KEY].append(copy.deepcopy(d[KEY][0]))
         with self.assertRaises(ValueError):validate(d)
+    def test_duplicate_id_identified_preserves_save_and_allows_repair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "library.sqlite3")
+            first = store.save({"revision": 0, "document": self.fresh()})
+            draft = copy.deepcopy(first)
+            duplicate = copy.deepcopy(draft["document"]["tasks"][0])
+            draft["document"]["tasks"].append(duplicate)
+            with self.assertRaises(ValueError) as error:
+                store.save(draft)
+            self.assertEqual(str(error.exception),
+                             f'Duplicate task ID "{duplicate["id"]}". Task IDs must be unique.')
+            self.assertEqual(Store(store.path).get(first["id"]), first)
+            duplicate["id"] = "additional-task"
+            saved = store.save(draft)
+            self.assertEqual(saved["revision"], 2)
+            self.assertEqual(saved["document"]["tasks"][-1]["id"], "additional-task")
+            self.assertEqual(Store(store.path).get(first["id"]), saved)
     def test_empty_document(self):
         d=self.fresh();d[KEY]=[];self.assertEqual(validate(d)[KEY],[]);analyze(validate(d))
     def test_oversized_collection(self):

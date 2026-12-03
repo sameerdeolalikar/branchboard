@@ -218,6 +218,18 @@ try {
   assert.match(await page.textContent("#error"), /Note/);
   await ready();
   assert.deepEqual(await exported(), expected);
+  const duplicateIdentity = structuredClone(expected);
+  duplicateIdentity.tasks.push(structuredClone(expected.tasks[0]));
+  await page.setInputFiles("#import", {
+    name: "duplicate-id.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(duplicateIdentity)),
+  });
+  await page.locator("#error:not([hidden])").waitFor();
+  assert.equal(await page.textContent("#error"),
+    `Duplicate task ID "${expected.tasks[0].id}". Task IDs must be unique.`);
+  await ready();
+  assert.deepEqual(await exported(), expected);
   const missingDependency = structuredClone(expected);
   missingDependency.tasks[0].depends = ["missing-task"];
   await page.setInputFiles("#import", {
