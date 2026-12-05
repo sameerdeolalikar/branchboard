@@ -245,6 +245,7 @@ async function load(document, key = null, rev = 0) {
   analysis = checked.analysis;
   id = key;
   revision = rev;
+  $("library").value = id || "";
   dirty = !key;
   undo = [];
   redo = [];

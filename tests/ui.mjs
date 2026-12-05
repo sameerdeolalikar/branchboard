@@ -242,6 +242,8 @@ try {
     `Task "${expected.tasks[0].id}" depends on missing task "missing-task".`);
   await ready();
   assert.deepEqual(await exported(), expected);
+  assert.equal(await page.inputValue("#library"), key,
+    "A rejected import preserves the saved-document selection");
   await page.setInputFiles("#import", "examples/sample.json");
   await page.waitForFunction(
     () =>
@@ -249,6 +251,30 @@ try {
       "Document imported. Save to add it to the library.",
   );
   await ready();
+  assert.equal(await page.inputValue("#library"), "",
+    "Importing a draft clears the previous saved-document selection");
+  const imported = await exported();
+  await page.click("#open");
+  assert.deepEqual(await exported(), imported,
+    "Open without a selection preserves the imported draft");
+  await page.selectOption("#library", key);
+  await page.click("#open");
+  await page.waitForFunction(
+    () => document.getElementById("status").textContent === "Saved document opened.",
+  );
+  await ready();
+  assert.deepEqual(await exported(), expected);
+  assert.equal(await page.inputValue("#library"), key);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#new").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(
+    () => document.getElementById("status").textContent === "Fictional sample ready.",
+  );
+  await ready();
+  assert.equal(await page.inputValue("#library"), "",
+    "Loading a new sample clears the previous saved-document selection");
+  assert.deepEqual(await exported(), imported);
   await page.click("#settings");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#editor").evaluate((x) => x.open), false);

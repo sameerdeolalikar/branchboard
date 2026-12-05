@@ -47,6 +47,8 @@ Dropping a task into its current column or dropping text that does not identify 
 
 Applying task edits or document settings that validate to the current values also preserves undo/redo history and the saved/unsaved state, including when surrounding whitespace is trimmed.
 
+Importing a document or loading a new sample clears the saved-document selection. Select a library document explicitly to reopen it. Rejected imports preserve the current document and selection.
+
 Documents have at most 150 entries; the library supports 100 documents. Request/import size is bounded to 256 KB. Undo/redo is per-tab memory, not durable history. Export drafts before closing; there is no automatic crash recovery yet. Optimistic revisions reject stale saves, but merging conflicts is future work.
 
 Requests exceeding the JSON parser's nesting limit receive a validation error without changing saved documents; a corrected request can be retried normally.
